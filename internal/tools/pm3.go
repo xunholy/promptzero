@@ -1,0 +1,232 @@
+// pm3.go — native Proxmark (PM3 RDV4/Easy + PM5) integration Specs,
+// milestone 1: device identity + read-only recon. Each Spec shells out to
+// the operator-installed Iceman `pm3` client via internal/pm3 and surfaces
+// the parsed result.
+//
+// Wrap-vs-native: native — PromptZero owns the invocation, parsing, risk
+// gating and audit; the `pm3` client is the maintained firmware contract
+// we drive, not a third-party MCP we federate. This is the architecture
+// chosen for "all Proxmark features in our own model" (see the pm3_*
+// roadmap in docs/catalog/gap-analysis.md).
+//
+// Risk tiers follow the house convention (see internal/risk):
+//   - pm3_hw_status / pm3_hw_version — Low: device queries, no tag field
+//     is energised (analogous to gpio_read / device info).
+//   - pm3_lf_search / pm3_hf_search — Medium: energise the LF/HF antenna
+//     field to interrogate an unknown credential (exactly the tier of the
+//     Flipper rfid_read / nfc_detect reads). No clone, no write, no attack.
+//
+// Binary/port resolution: PROMPTZERO_PM3_BIN (default "pm3" on PATH) and
+// PROMPTZERO_PM3_PORT (default empty → client auto-detect), with an
+// optional per-call "port" override.
+package tools
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"strings"
+
+	"github.com/xunholy/promptzero/internal/pm3"
+	"github.com/xunholy/promptzero/internal/risk"
+)
+
+func init() { //nolint:gochecknoinits
+	Register(pm3HWStatusSpec)
+	Register(pm3HWVersionSpec)
+	Register(pm3LFSearchSpec)
+	Register(pm3HFSearchSpec)
+}
+
+// pm3PortSchema is the shared optional per-call port override.
+const pm3PortSchema = `{
+	"type":"object",
+	"properties":{
+		"port":{"type":"string","description":"Serial device of the Proxmark (e.g. /dev/ttyACM0, COM5). Optional — overrides PROMPTZERO_PM3_PORT; empty lets the Iceman client auto-detect the attached device."}
+	}
+}`
+
+// pm3ClientFromArgs builds a client from env defaults plus an optional
+// per-call port override.
+func pm3ClientFromArgs(p map[string]any) *pm3.Client {
+	c := pm3.NewClient()
+	if port := strings.TrimSpace(str(p, "port")); port != "" {
+		c.Port = port
+	}
+	return c
+}
+
+// pm3NotInstalledMsg is returned when the client binary is absent, so the
+// operator fixes the host toolchain rather than suspecting the device.
+const pm3NotInstalledMsg = "pm3 client not found — install the Iceman Proxmark client " +
+	"(https://github.com/RfidResearchGroup/proxmark3) and ensure `pm3` is on PATH, " +
+	"or set PROMPTZERO_PM3_BIN to its absolute path"
+
+// pm3Exec runs one command, mapping the not-installed case to a friendly
+// message and otherwise returning (output, nil) — in-band command errors
+// stay in the output for the caller's parser (the pm3 client reports many
+// failures while exiting zero).
+func pm3Exec(ctx context.Context, c *pm3.Client, tool, command string) (string, error) {
+	out, err := c.Exec(ctx, command)
+	if err != nil {
+		if errors.Is(err, pm3.ErrClientNotFound) {
+			return "", fmt.Errorf("%s: %s", tool, pm3NotInstalledMsg)
+		}
+		// A non-zero exit still carries useful output; surface both.
+		if out != "" {
+			return out, fmt.Errorf("%s: %w", tool, err)
+		}
+		return "", fmt.Errorf("%s: %w", tool, err)
+	}
+	return out, nil
+}
+
+// --- pm3_hw_version ----------------------------------------------------
+
+var pm3HWVersionSpec = Spec{
+	Name: "pm3_hw_version",
+	Description: "Identify an attached **Proxmark** (via the Iceman `pm3` client's `hw version`) — generation " +
+		"(**Proxmark3** RDV4/Easy vs **Proxmark5**), chip, client/firmware/bootrom versions, and the RF bands the " +
+		"loaded FPGA images expose (**LF** 125/134 kHz, **HF** 13.56 MHz, **UHF** 860–960 MHz — UHF is new on the " +
+		"PM5). This is the first call to make against a freshly-connected device: it establishes what the hardware " +
+		"can do before any band-specific command is attempted.\n\n" +
+		"No confidently-wrong output: generation is inferred from the chip/hardware line (AT91SAM7S → PM3, " +
+		"AT32F435 → PM5) and falls back to `unknown` with the raw banner preserved when unrecognised; UHF is " +
+		"reported **only** when an explicit UHF image line is present, never assumed from a PM5 guess. PM5 " +
+		"detection is flagged **provisional** in the output notes because the PM5 ships on beta firmware whose " +
+		"banner has not been validated against a live device here. Read-only device query — no tag field is " +
+		"energised, so it is Low risk. Requires the Iceman `pm3` client on the host (PROMPTZERO_PM3_BIN / " +
+		"PROMPTZERO_PM3_PORT, optional per-call `port`).\n\n" +
+		"Source: native Proxmark integration milestone 1 (docs/catalog/gap-analysis.md pm3_* family).",
+	Schema:    json.RawMessage(pm3PortSchema),
+	Required:  nil,
+	Risk:      risk.Low,
+	Group:     GroupHostTools,
+	AgentOnly: false,
+	Handler:   pm3HWVersionHandler,
+}
+
+func pm3HWVersionHandler(ctx context.Context, _ *Deps, p map[string]any) (string, error) {
+	c := pm3ClientFromArgs(p)
+	out, err := pm3Exec(ctx, c, "pm3_hw_version", "hw version")
+	if err != nil && out == "" {
+		return "", err
+	}
+	info := pm3.ParseVersion(out)
+	body, _ := json.MarshalIndent(info, "", "  ")
+	return string(body), nil
+}
+
+// --- pm3_hw_status -----------------------------------------------------
+
+var pm3HWStatusSpec = Spec{
+	Name: "pm3_hw_status",
+	Description: "Report the runtime status of an attached **Proxmark** (via the Iceman `pm3` client's `hw " +
+		"status`) — the client's self-check dump (flash, SIM module, FPGA, LF/HF field, button, etc.) plus a " +
+		"derived `online` flag. Use it to confirm the client is actually talking to the device (vs an offline " +
+		"client session) before running recon.\n\n" +
+		"The `hw status` banner is a loose, firmware-dependent key/value dump; rather than over-parse a format " +
+		"that shifts across (especially beta PM5) firmware, this preserves the raw text and asserts only the " +
+		"robustly-detectable `online` condition — a client that cannot reach the device is reported offline with " +
+		"a note, never as healthy. Read-only device query, no tag field energised — Low risk. Requires the " +
+		"Iceman `pm3` client on the host.\n\n" +
+		"Source: native Proxmark integration milestone 1 (docs/catalog/gap-analysis.md pm3_* family).",
+	Schema:    json.RawMessage(pm3PortSchema),
+	Required:  nil,
+	Risk:      risk.Low,
+	Group:     GroupHostTools,
+	AgentOnly: false,
+	Handler:   pm3HWStatusHandler,
+}
+
+func pm3HWStatusHandler(ctx context.Context, _ *Deps, p map[string]any) (string, error) {
+	c := pm3ClientFromArgs(p)
+	out, err := pm3Exec(ctx, c, "pm3_hw_status", "hw status")
+	if err != nil && out == "" {
+		return "", err
+	}
+	res := pm3.ParseStatus(out)
+	body, _ := json.MarshalIndent(res, "", "  ")
+	return string(body), nil
+}
+
+// --- pm3_lf_search -----------------------------------------------------
+
+var pm3LFSearchSpec = Spec{
+	Name: "pm3_lf_search",
+	Description: "Search for a **low-frequency (125/134 kHz) RFID tag** on an attached Proxmark (the Iceman " +
+		"client's `lf search`) and return the raw demodulation/identification report. Energises the LF antenna " +
+		"field and tries every LF demodulator the firmware knows (EM4100, HID Prox, Indala, AWID, ioProx, FDX-B, " +
+		"T55xx config, …) to identify an unknown credential — the Proxmark counterpart to the Flipper `rfid_read` " +
+		"recon read.\n\n" +
+		"This **energises the RF field** to interrogate whatever tag is in range, so it is **Medium** risk (same " +
+		"tier as the Flipper LF/NFC reads): it reads only — it does **not** clone, write a blank, or transmit an " +
+		"attack. Output is the client's verbatim report; PromptZero does not re-interpret the demod result here " +
+		"(the project's offline decoders — em4100_decode, rfid_pacs_decode, ioprox_decode, t5577_config_decode, " +
+		"… — can structure the recovered block). Requires the Iceman `pm3` client on the host.\n\n" +
+		"Source: native Proxmark integration milestone 1 (docs/catalog/gap-analysis.md pm3_* family).",
+	Schema:    json.RawMessage(pm3PortSchema),
+	Required:  nil,
+	Risk:      risk.Medium,
+	Group:     GroupHostTools,
+	AgentOnly: false,
+	Handler:   pm3LFSearchHandler,
+}
+
+func pm3LFSearchHandler(ctx context.Context, _ *Deps, p map[string]any) (string, error) {
+	return pm3SearchHandler(ctx, p, "pm3_lf_search", "lf search")
+}
+
+// --- pm3_hf_search -----------------------------------------------------
+
+var pm3HFSearchSpec = Spec{
+	Name: "pm3_hf_search",
+	Description: "Search for a **high-frequency (13.56 MHz) contactless tag** on an attached Proxmark (the Iceman " +
+		"client's `hf search`) and return the raw identification report. Energises the HF field and probes the " +
+		"ISO14443-A/B, ISO15693, iCLASS/Picopass, FeliCa and Topaz families to identify an unknown card — the " +
+		"Proxmark counterpart to the Flipper `nfc_detect` recon read.\n\n" +
+		"This **energises the RF field** to interrogate whatever card is in range, so it is **Medium** risk (same " +
+		"tier as the Flipper NFC reads): it reads only — it does **not** clone, write, emulate, or run a key-" +
+		"recovery attack. Output is the client's verbatim report; the project's offline decoders " +
+		"(nfc_iso14443a_identify, nfc_felica_decode, iclass_*, mifare_classic_parse, …) can structure what it " +
+		"recovers. Requires the Iceman `pm3` client on the host.\n\n" +
+		"Source: native Proxmark integration milestone 1 (docs/catalog/gap-analysis.md pm3_* family).",
+	Schema:    json.RawMessage(pm3PortSchema),
+	Required:  nil,
+	Risk:      risk.Medium,
+	Group:     GroupHostTools,
+	AgentOnly: false,
+	Handler:   pm3HFSearchHandler,
+}
+
+func pm3HFSearchHandler(ctx context.Context, _ *Deps, p map[string]any) (string, error) {
+	return pm3SearchHandler(ctx, p, "pm3_hf_search", "hf search")
+}
+
+// pm3SearchHandler is the shared body for the lf/hf search recon tools. It
+// returns a small JSON envelope: the online flag (so the agent can tell a
+// "no tag found" from a "no device") plus the verbatim client report.
+func pm3SearchHandler(ctx context.Context, p map[string]any, tool, command string) (string, error) {
+	c := pm3ClientFromArgs(p)
+	out, err := pm3Exec(ctx, c, tool, command)
+	if err != nil && out == "" {
+		return "", err
+	}
+	env := struct {
+		Online bool     `json:"online"`
+		Notes  []string `json:"notes,omitempty"`
+		Report string   `json:"report"`
+	}{
+		Online: !pm3.LooksOffline(out),
+		Report: out,
+	}
+	if !env.Online {
+		env.Notes = append(env.Notes, "client reports no reachable Proxmark — the report reflects the client only; check the USB/usbipd binding and that client and device firmware versions match")
+	}
+	if strings.TrimSpace(out) == "" {
+		env.Notes = append(env.Notes, "empty report — the search produced no output")
+	}
+	body, _ := json.MarshalIndent(env, "", "  ")
+	return string(body), nil
+}

@@ -52,6 +52,11 @@ var toolLevels = func() map[string]Level {
 		"agent_status",
 		"storage_list", "storage_read", "storage_info",
 		"gpio_read", "led_set", "vibro",
+		// Native Proxmark (PM3/PM5) device-identity queries via the Iceman
+		// `pm3` client. hw status / hw version read the client+device state
+		// and energise no tag field — same read-only band as device_info /
+		// gpio_read. (lf/hf search energise the field → Medium, below.)
+		"pm3_hw_status", "pm3_hw_version",
 		"wifi_stop_scan", "wifi_list_aps", "wifi_list_ssids", "wifi_list_stations",
 		"wifi_clear_aps", "wifi_clear_ssids", "wifi_clear_stations",
 		"wifi_info", "wifi_settings",
@@ -4067,6 +4072,12 @@ var toolLevels = func() map[string]Level {
 		"subghz_receive", "subghz_decode",
 		"ir_receive",
 		"rfid_read",
+		// Native Proxmark (PM3/PM5) field-energising recon reads: lf/hf
+		// search interrogate an unknown credential in range but never
+		// clone, write a blank, emulate, or run an attack — exactly the
+		// tier of the Flipper rfid_read / nfc_detect reads. (hw status /
+		// hw version are Low device queries, registered above.)
+		"pm3_lf_search", "pm3_hf_search",
 		"ibutton_read",
 		"wifi_scan_ap", "wifi_scan_all",
 		"wifi_select_ap", "wifi_select_station", "wifi_select_ssid",

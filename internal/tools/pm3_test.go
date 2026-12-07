@@ -1,0 +1,75 @@
+package tools
+
+import (
+	"context"
+	"strings"
+	"testing"
+
+	"github.com/xunholy/promptzero/internal/risk"
+)
+
+// TestPM3SpecsRegistered pins the milestone-1 Proxmark tool surface: the
+// four names, their risk tiers, and their router group. These tiers encode
+// a safety decision (reads that energise a tag field are Medium) — a silent
+// change to them should fail a test, not ship.
+func TestPM3SpecsRegistered(t *testing.T) {
+	cases := []struct {
+		name string
+		risk risk.Level
+	}{
+		{"pm3_hw_status", risk.Low},
+		{"pm3_hw_version", risk.Low},
+		{"pm3_lf_search", risk.Medium},
+		{"pm3_hf_search", risk.Medium},
+	}
+	for _, tc := range cases {
+		spec, ok := Get(tc.name)
+		if !ok {
+			t.Errorf("%s not registered", tc.name)
+			continue
+		}
+		if spec.Risk != tc.risk {
+			t.Errorf("%s risk = %v, want %v", tc.name, spec.Risk, tc.risk)
+		}
+		if spec.Group != GroupHostTools {
+			t.Errorf("%s group = %v, want %v", tc.name, spec.Group, GroupHostTools)
+		}
+		if spec.Handler == nil {
+			t.Errorf("%s has nil handler", tc.name)
+		}
+	}
+}
+
+// TestPM3ClientNotInstalled verifies every pm3 handler degrades to a clear,
+// actionable "client not found" message (not a device error, not a panic)
+// when the Iceman binary is absent — the common first-run state.
+func TestPM3ClientNotInstalled(t *testing.T) {
+	t.Setenv("PROMPTZERO_PM3_BIN", "/nonexistent/path/to/pm3-xyzzy")
+	t.Setenv("PROMPTZERO_PM3_PORT", "")
+
+	for _, name := range []string{"pm3_hw_status", "pm3_hw_version", "pm3_lf_search", "pm3_hf_search"} {
+		spec, ok := Get(name)
+		if !ok {
+			t.Fatalf("%s not registered", name)
+		}
+		_, err := spec.Handler(context.Background(), &Deps{}, map[string]any{})
+		if err == nil {
+			t.Errorf("%s: want error when client binary missing, got nil", name)
+			continue
+		}
+		if !strings.Contains(err.Error(), "pm3 client not found") {
+			t.Errorf("%s: error = %q, want the install-the-client message", name, err.Error())
+		}
+	}
+}
+
+// TestPM3PortOverride confirms the per-call port arg is accepted (handler
+// does not reject it) and still routes through the not-installed guard.
+func TestPM3PortOverride(t *testing.T) {
+	t.Setenv("PROMPTZERO_PM3_BIN", "/nonexistent/path/to/pm3-xyzzy")
+	spec, _ := Get("pm3_hw_version")
+	_, err := spec.Handler(context.Background(), &Deps{}, map[string]any{"port": "/dev/ttyACM9"})
+	if err == nil || !strings.Contains(err.Error(), "pm3 client not found") {
+		t.Fatalf("err = %v, want not-found with port override honoured", err)
+	}
+}

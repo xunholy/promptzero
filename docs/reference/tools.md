@@ -324,6 +324,45 @@ GPIO header"*
 
 ---
 
+## Proxmark (PM3 RDV4/Easy + PM5)
+
+Native integration with the Iceman Proxmark client. PromptZero shells out
+to the operator-installed `pm3` binary — set `PROMPTZERO_PM3_BIN` (default
+`pm3` on `PATH`) and `PROMPTZERO_PM3_PORT` (default empty → the client
+auto-detects the attached device); every tool also takes an optional
+`port` override. Milestone 1 is device identity + read-only recon; clone /
+write / sniff families follow.
+
+### `pm3_hw_version` · low
+`port` (optional). Runs `hw version`; returns generation (Proxmark3 vs
+Proxmark5), chip, client/firmware/bootrom versions, and the RF bands the
+loaded FPGA images expose (LF / HF / UHF). Generation falls back to
+`unknown` with the raw banner preserved when unrecognised; PM5 detection
+is flagged **provisional** (beta-firmware banner not yet validated against
+a live device). **Make this the first call against a new device.**
+
+### `pm3_hw_status` · low
+`port` (optional). Runs `hw status`; preserves the raw self-check dump and
+derives an `online` flag so you can tell an offline client session from a
+live one before running recon.
+
+### `pm3_lf_search` · medium
+`port` (optional). Runs `lf search` — energises the 125/134 kHz field and
+tries every LF demodulator (EM4100, HID Prox, Indala, AWID, ioProx, FDX-B,
+T55xx, …) to identify an unknown credential. The Proxmark counterpart to
+`rfid_read`. Reads only — no clone, no write, no attack. Structure the
+recovered block with the offline decoders (`em4100_decode`,
+`rfid_pacs_decode`, `ioprox_decode`, `t5577_config_decode`, …).
+
+### `pm3_hf_search` · medium
+`port` (optional). Runs `hf search` — energises the 13.56 MHz field and
+probes ISO14443-A/B, ISO15693, iCLASS/Picopass, FeliCa and Topaz to
+identify an unknown card. The Proxmark counterpart to `nfc_detect`. Reads
+only. Structure what it recovers with `nfc_iso14443a_identify`,
+`nfc_felica_decode`, `iclass_*`, `mifare_classic_parse`, …
+
+---
+
 ## BadUSB
 
 ### `badusb_run` · **high**
