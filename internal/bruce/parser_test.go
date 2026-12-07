@@ -38,6 +38,47 @@ func TestParseBanner_ESP32C5(t *testing.T) {
 	}
 }
 
+func TestParseBanner_ESP32C5_NoHyphen(t *testing.T) {
+	// A fork may print the chip without the hyphen; 5 GHz must still fire.
+	caps := ParseBanner("Bruce 1.2 ESP32C5")
+	if caps.BoardType != "esp32-c5" {
+		t.Errorf("board: got %q, want %q", caps.BoardType, "esp32-c5")
+	}
+	if !caps.HasFiveGHz {
+		t.Error("ESP32C5 (no hyphen) should have 5 GHz")
+	}
+}
+
+func TestParseBanner_AWOKDualC5Touch(t *testing.T) {
+	// Provisional synthetic banner — the AWOK runs a Marauder/Bruce fork on
+	// its CLI-side ESP32-C5. Dual-C5 → 5 GHz; onboard dual-band GNSS → GPS.
+	caps := ParseBanner("Bruce 1.9 AWOK Dual C5 Touch")
+	if caps.BoardType != "awok-dual-c5" {
+		t.Errorf("board: got %q, want %q", caps.BoardType, "awok-dual-c5")
+	}
+	if !caps.HasFiveGHz {
+		t.Error("AWOK Dual C5 is dual ESP32-C5 → should have 5 GHz")
+	}
+	if !caps.HasGPS {
+		t.Error("AWOK Dual C5 Touch has dual-band GNSS → should have GPS")
+	}
+}
+
+func TestParseBanner_GPSTag(t *testing.T) {
+	for _, banner := range []string{"Bruce 1.5 T-Display-S3 GPS", "Bruce 1.5 ESP32 GNSS module"} {
+		if caps := ParseBanner(banner); !caps.HasGPS {
+			t.Errorf("banner %q should set HasGPS", banner)
+		}
+	}
+}
+
+func TestParseBanner_NoGPS(t *testing.T) {
+	// Regression: a board without a GPS/GNSS tag must not report GPS.
+	if caps := ParseBanner("Bruce 1.0.4 M5StackCardputer"); caps.HasGPS {
+		t.Error("Cardputer banner should not set HasGPS")
+	}
+}
+
 func TestParseBanner_M5StickC(t *testing.T) {
 	caps := ParseBanner("Bruce 1.1 M5StickCPlus2")
 	if caps.BoardType != "m5stickcplus2" {
@@ -97,7 +138,7 @@ func TestParseBanner_Empty(t *testing.T) {
 	if caps.BoardType != "" {
 		t.Errorf("empty banner should produce empty board, got %q", caps.BoardType)
 	}
-	if caps.HasFiveGHz || caps.HasZigbee || caps.HasLoRa || caps.HasNFC || caps.HasIR {
+	if caps.HasFiveGHz || caps.HasZigbee || caps.HasLoRa || caps.HasNFC || caps.HasIR || caps.HasGPS {
 		t.Error("empty banner should have no capabilities set")
 	}
 }

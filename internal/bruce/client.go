@@ -120,8 +120,17 @@ type Capabilities struct {
 	// HasIR is true when the board has an IR blaster/receiver.
 	HasIR bool `json:"has_ir"`
 
+	// HasGPS is true when the board carries an onboard GNSS/GPS receiver
+	// (banner contains "GPS"/"GNSS", or the board is known to ship one —
+	// e.g. the AWOK Dual C5 Touch's dual-band GNSS). Informational: the
+	// GPS/wardrive capture tools live on the Marauder client
+	// (marauder_nmea, gps_tracker_*, gps_poi, wardrive) and the offline
+	// gps_nmea_decode tool parses what they stream.
+	HasGPS bool `json:"has_gps"`
+
 	// BoardType is the normalized lowercase board identifier, e.g.
-	// "cardputer", "m5stickc", "t-display-s3", "cyd", "esp32-c5".
+	// "cardputer", "m5stickc", "t-display-s3", "cyd", "esp32-c5",
+	// "awok-dual-c5".
 	BoardType string `json:"board_type,omitempty"`
 
 	// FirmwareVersion is the semver string extracted from the boot banner.

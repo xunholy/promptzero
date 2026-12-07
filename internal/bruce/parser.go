@@ -21,16 +21,28 @@ var bannerVersionRE = regexp.MustCompile(`(?i)bruce\s+(\d+\.\d+[\w.]*)`)
 //	"Bruce 1.1 M5StickCPlus2"
 //	"Bruce 1.3 T-Display-S3"
 //	"Bruce 1.0 CYD"      (Cheap Yellow Display)
+//	"Bruce 1.9 AWOK Dual C5 Touch"   (provisional — banner unverified on a live board)
 //
 // Capability rules:
-//   - HasFiveGHz  — banner contains "ESP32-C5" or "5G" (case-insensitive)
+//   - HasFiveGHz  — banner contains "ESP32-C5" / "ESP32C5" / "5G", or a board
+//     known to carry ESP32-C5 silicon (the AWOK Dual C5 Touch is dual-C5)
 //   - HasZigbee   — banner contains "Zigbee" (case-insensitive)
 //   - HasLoRa     — banner contains "LoRa" (case-insensitive)
 //   - HasNFC      — banner contains "NFC" or "PN532" (case-insensitive)
 //   - HasIR       — banner contains "IR" or any known IR-capable board name
 //     (Cardputer, M5Stick, T-Display have IR by default)
+//   - HasGPS      — banner contains "GPS"/"GNSS", or a board known to ship an
+//     onboard receiver (the AWOK Dual C5 Touch has dual-band GNSS)
 //   - BoardType   — normalized lowercase token derived from the board identifier
 //   - FirmwareVersion — semver string from the banner
+//
+// AWOK Dual C5 Touch note: it runs a Marauder/Bruce fork on one of its two
+// ESP32-C5 chips (the other drives the touch screen); that CLI chip is what
+// we speak to over serial. Its HasFiveGHz + HasGPS flags are hardware facts,
+// but the exact banner token is PROVISIONAL — it has not been read from a
+// live board here. Recognition keys on the "awok" vendor token; if the real
+// firmware prints a different identifier the board still falls through to the
+// esp32-c5/esp32 branch (a missed label, never a wrong capability).
 func ParseBanner(banner string) Capabilities {
 	caps := Capabilities{}
 	lower := strings.ToLower(banner)
@@ -40,9 +52,23 @@ func ParseBanner(banner string) Capabilities {
 		caps.FirmwareVersion = m[1]
 	}
 
-	// 5 GHz: ESP32-C5 is the only currently-supported 5 GHz variant.
-	if strings.Contains(lower, "esp32-c5") || strings.Contains(lower, "5g") {
+	// AWOK Dual C5 Touch: dual ESP32-C5 (→ 5 GHz) with onboard dual-band
+	// GNSS (→ GPS). These are facts about the silicon, set whenever the
+	// vendor token is present, independent of the other banner heuristics.
+	isAWOK := strings.Contains(lower, "awok")
+	if isAWOK {
 		caps.HasFiveGHz = true
+		caps.HasGPS = true
+	}
+
+	// 5 GHz: ESP32-C5 is the 5 GHz-capable silicon.
+	if strings.Contains(lower, "esp32-c5") || strings.Contains(lower, "esp32c5") || strings.Contains(lower, "5g") {
+		caps.HasFiveGHz = true
+	}
+
+	// GPS/GNSS: explicit banner tag.
+	if strings.Contains(lower, "gps") || strings.Contains(lower, "gnss") {
+		caps.HasGPS = true
 	}
 
 	// Zigbee
@@ -89,7 +115,9 @@ func parseBoardType(lower string) string {
 		return "t-display-s3"
 	case strings.Contains(lower, "t-display"):
 		return "t-display"
-	case strings.Contains(lower, "esp32-c5"):
+	case strings.Contains(lower, "awok"):
+		return "awok-dual-c5"
+	case strings.Contains(lower, "esp32-c5"), strings.Contains(lower, "esp32c5"):
 		return "esp32-c5"
 	case strings.Contains(lower, "cyd"):
 		return "cyd"
