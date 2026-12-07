@@ -35,8 +35,12 @@ func init() {
 	Register(Spec{
 		Name: "bruce_capabilities",
 		Description: "Return the capability bitmap of the connected Bruce devboard: " +
-			"HasFiveGHz, HasZigbee, HasLoRa, HasNFC, HasIR, BoardType, FirmwareVersion. " +
-			"Read from the boot banner captured during Connect; no hardware probe is issued.",
+			"HasFiveGHz, HasZigbee, HasLoRa, HasNFC, HasIR, HasGPS, BoardType, FirmwareVersion. " +
+			"Read from the boot banner captured during Connect; no hardware probe is issued. " +
+			"BoardType includes awok-dual-c5 for the AWOK Dual C5 Touch (dual ESP32-C5 + dual-band " +
+			"GNSS); its HasFiveGHz/HasGPS are hardware facts, but AWOK banner recognition is " +
+			"provisional until read from a live board. 5 GHz scanning uses bruce_wifi_5g_scan; GNSS " +
+			"and wardriving use the Marauder client tools (marauder_nmea, gps_tracker_*, wardrive).",
 		Schema:    json.RawMessage(`{"type":"object","properties":{}}`),
 		Required:  nil,
 		Risk:      risk.Low,
