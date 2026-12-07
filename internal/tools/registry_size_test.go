@@ -3079,7 +3079,12 @@ func TestRegistrySize(t *testing.T) {
 	// Added adsb_bds30_decode (explicit BDS 3,0 ACAS Active Resolution Advisory decode — TCAS RA
 	// manoeuvre state (ARA/RAC) + threat identity; ported from pyModeS v3). Low risk, no TX.
 	// internal/tools + internal/adsb.
-	const expected = 708
+	// Added the native Proxmark (PM3 RDV4/Easy + PM5) integration, milestone 1:
+	// +4 specs (no aliases) — pm3_hw_status, pm3_hw_version (Low, read-only device
+	// queries), pm3_lf_search, pm3_hf_search (Medium, field-energising recon reads —
+	// same tier as the Flipper rfid_read / nfc_detect). Shells out to the Iceman
+	// `pm3` client. internal/tools + internal/pm3.
+	const expected = 712
 	if initialRegistrySize != expected {
 		t.Errorf("registry names at init = %d, want %d (wave-by-wave checked in §D of runbook)",
 			initialRegistrySize, expected)
