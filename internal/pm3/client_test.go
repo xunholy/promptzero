@@ -51,6 +51,57 @@ func TestExec_BuildsArgs_WithPort(t *testing.T) {
 	}
 }
 
+func TestValidatePort(t *testing.T) {
+	valid := []string{
+		"", // empty = auto-detect
+		"/dev/ttyACM0", "/dev/ttyACM12", "/dev/ttyUSB0",
+		"/dev/serial/by-id/usb-proxmark.org_Iceman_PM3_0001-if00",
+		"/dev/cu.usbmodemiceman1", "/dev/tty.usbmodem14201",
+		"COM5", "COM12",
+	}
+	for _, p := range valid {
+		if err := ValidatePort(p); err != nil {
+			t.Errorf("ValidatePort(%q) = %v, want nil", p, err)
+		}
+	}
+
+	invalid := []string{
+		"tcp:192.168.1.10:18888", // network transport (egress)
+		"udp:10.0.0.1:9000",
+		"bt:aa:bb:cc:dd:ee:ff", // bluetooth transport
+		"-c",                   // argument injection
+		"--flag",
+		"/dev/ttyACM0 -c hw version", // token splitting via whitespace
+		"/dev/ttyACM0\nhw version",
+		"/etc/passwd",   // not a serial device
+		"/dev/ttyS0",    // not in the Proxmark allowlist
+		"COM",           // no index
+		"ttyACM0",       // missing /dev prefix
+		"/dev/ttyACM0x", // trailing junk
+	}
+	for _, p := range invalid {
+		if err := ValidatePort(p); !errors.Is(err, ErrInvalidPort) {
+			t.Errorf("ValidatePort(%q) = %v, want ErrInvalidPort", p, err)
+		}
+	}
+}
+
+func TestExec_RejectsMaliciousPort_WithoutRunning(t *testing.T) {
+	var got []string
+	c := NewClient()
+	c.Bin = "pm3"
+	c.Port = "tcp:attacker.example:18888"
+	c.run = fakeRunner("should not run", 0, nil, &got)
+
+	_, err := c.Exec(context.Background(), "hw version")
+	if !errors.Is(err, ErrInvalidPort) {
+		t.Fatalf("err = %v, want ErrInvalidPort", err)
+	}
+	if got != nil {
+		t.Fatalf("runner was invoked with %v; a rejected port must never reach the subprocess", got)
+	}
+}
+
 func TestExec_EmptyCommand(t *testing.T) {
 	c := NewClient()
 	c.run = fakeRunner("", 0, nil, nil)

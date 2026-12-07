@@ -43,7 +43,7 @@ func init() { //nolint:gochecknoinits
 const pm3PortSchema = `{
 	"type":"object",
 	"properties":{
-		"port":{"type":"string","description":"Serial device of the Proxmark (e.g. /dev/ttyACM0, COM5). Optional — overrides PROMPTZERO_PM3_PORT; empty lets the Iceman client auto-detect the attached device."}
+		"port":{"type":"string","description":"Local serial device of the Proxmark (e.g. /dev/ttyACM0, /dev/serial/by-id/..., COM5). Optional — overrides PROMPTZERO_PM3_PORT; empty lets the Iceman client auto-detect the attached device. Serial devices only: network/Bluetooth transports (tcp:/udp:/bt:) are rejected."}
 	}
 }`
 

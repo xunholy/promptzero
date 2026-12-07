@@ -42,6 +42,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"regexp"
 	"strings"
 	"time"
 )
@@ -60,6 +61,44 @@ const (
 	envBin  = "PROMPTZERO_PM3_BIN"
 	envPort = "PROMPTZERO_PM3_PORT"
 )
+
+// validSerialPort is the allowlist a configured port must match: a local
+// serial device only. It deliberately excludes the Iceman client's network
+// transport syntaxes (`tcp:host:port`, `udp:…`, `bt:MAC`) — the `port` field
+// is an LLM-reachable tool argument, and a read-tier recon command must not
+// be steerable into opening a network/Bluetooth connection (egress is gated
+// elsewhere in the project). Covers Linux (/dev/ttyACM*, /dev/ttyUSB*,
+// /dev/serial/by-id/…), macOS (/dev/cu.*, /dev/tty.*) and Windows (COM*).
+var validSerialPort = regexp.MustCompile(
+	`^(/dev/tty(ACM|USB)[0-9]+|/dev/serial/by-id/[A-Za-z0-9_.+-]+|/dev/(cu|tty)\.[A-Za-z0-9_.+-]+|COM[0-9]+)$`,
+)
+
+// ErrInvalidPort is returned (wrapped) when a configured port is not an
+// allowlisted local serial device.
+var ErrInvalidPort = errors.New("pm3: invalid serial port")
+
+// ValidatePort enforces the serial-only allowlist on a configured port.
+// An empty port is valid — it lets the Iceman client auto-detect the
+// attached device. A non-empty value must be a local serial device: values
+// starting with '-' (argument injection) or containing ':' or whitespace
+// (network transports, token splitting) are rejected before they can reach
+// the subprocess argv, as is anything outside [validSerialPort].
+func ValidatePort(port string) error {
+	p := strings.TrimSpace(port)
+	if p == "" {
+		return nil
+	}
+	if strings.HasPrefix(p, "-") {
+		return fmt.Errorf("%w %q: must not start with '-'", ErrInvalidPort, p)
+	}
+	if strings.ContainsAny(p, ": \t\r\n") {
+		return fmt.Errorf("%w %q: network transports (tcp:/udp:/bt:) and whitespace are not allowed — pass a local serial device", ErrInvalidPort, p)
+	}
+	if !validSerialPort.MatchString(p) {
+		return fmt.Errorf("%w %q: expected a serial device such as /dev/ttyACM0, /dev/serial/by-id/..., /dev/cu.usbmodem... or COM5", ErrInvalidPort, p)
+	}
+	return nil
+}
 
 // ErrClientNotFound is returned (wrapped) when the `pm3` binary cannot be
 // located on PATH. Handlers surface this distinctly so the operator can
@@ -157,6 +196,12 @@ func (c *Client) Exec(ctx context.Context, command string) (string, error) {
 	command = strings.TrimSpace(command)
 	if command == "" {
 		return "", errors.New("pm3: empty command")
+	}
+	// Enforce the serial-only allowlist before the port can reach the
+	// subprocess argv — covers both the per-call override and the
+	// PROMPTZERO_PM3_PORT value baked in by NewClient.
+	if err := ValidatePort(c.Port); err != nil {
+		return "", err
 	}
 
 	args := make([]string, 0, 4)
