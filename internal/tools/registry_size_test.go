@@ -3093,7 +3093,8 @@ func TestRegistrySize(t *testing.T) {
 	// Added pm3_hf_felica_info (Medium, FeliCa IDm/PMm via `hf felica info`).
 	// Added pm3_hw_tune (Medium, LF/HF antenna health via `hw tune`).
 	// Added pm3_lf_hid_read (Medium, HID Prox credential via `lf hid reader`).
-	const expected = 721
+	// Added pm3_lf_em410x_read (Medium, EM410x ID via `lf em 410x reader`).
+	const expected = 722
 	if initialRegistrySize != expected {
 		t.Errorf("registry names at init = %d, want %d (wave-by-wave checked in §D of runbook)",
 			initialRegistrySize, expected)
