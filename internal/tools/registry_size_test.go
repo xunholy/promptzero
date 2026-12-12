@@ -3088,7 +3088,8 @@ func TestRegistrySize(t *testing.T) {
 	// Added pm3_hf_mfu_info (Medium, Ultralight/NTAG tag details via `hf mfu info`).
 	// Added pm3_hf_15_info (Medium, ISO15693 tag details via `hf 15 info`).
 	// Added pm3_hf_14b_info (Medium, ISO14443-B card details via `hf 14b info`).
-	const expected = 716
+	// Added pm3_hf_iclass_info (Medium, HID iCLASS CSN/config via `hf iclass info`).
+	const expected = 717
 	if initialRegistrySize != expected {
 		t.Errorf("registry names at init = %d, want %d (wave-by-wave checked in §D of runbook)",
 			initialRegistrySize, expected)

@@ -381,6 +381,10 @@ password attack).
 `port` (optional). Runs `hf 14b info` — reports ISO14443-B card UID and
 ATQB. Reads only (no dump, write or password attack).
 
+### `pm3_hf_iclass_info` · medium
+`port` (optional). Runs `hf iclass info` — reports HID iCLASS CSN and
+configuration block. Reads only (no key recovery, dump or write).
+
 ---
 
 ## BadUSB
