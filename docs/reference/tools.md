@@ -361,6 +361,12 @@ identify an unknown card. The Proxmark counterpart to `nfc_detect`. Reads
 only. Structure what it recovers with `nfc_iso14443a_identify`,
 `nfc_felica_decode`, `iclass_*`, `mifare_classic_parse`, …
 
+### `pm3_hf_14a_info` · medium
+`port` (optional). Runs `hf 14a info` — selects an ISO14443-A card and
+reports UID, ATQA, SAK, the client's possible-type guess, PRNG assessment
+(weak/hard) and magic-card capability. Reads only; pair with
+`nfc_iso14443a_identify`.
+
 ---
 
 ## BadUSB
