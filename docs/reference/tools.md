@@ -385,6 +385,11 @@ ATQB. Reads only (no dump, write or password attack).
 `port` (optional). Runs `hf iclass info` — reports HID iCLASS CSN and
 configuration block. Reads only (no key recovery, dump or write).
 
+### `pm3_lf_t55xx_detect` · medium
+`port` (optional). Runs `lf t55xx detect` — reports T55xx chip type,
+modulation, bit rate, Block0 and password-set flag. Reads only (no password
+attack, dump, wipe or write).
+
 ---
 
 ## BadUSB
