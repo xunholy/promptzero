@@ -399,6 +399,11 @@ Reads only (no dump, write or emulate).
 client's OK/unusable verdict. Briefly energises the antennas; no tag is
 addressed and nothing is written.
 
+### `pm3_lf_hid_read` · medium
+`port` (optional). Runs `lf hid reader` — reports HID Prox wiegand format,
+facility code, card number and raw value. Reads only (no clone, write or
+emulate).
+
 ---
 
 ## BadUSB
