@@ -13,7 +13,7 @@
 //   - pm3_hw_status / pm3_hw_version — Low: device queries, no tag field
 //     is energised (analogous to gpio_read / device info).
 //   - pm3_lf_search / pm3_hf_search / pm3_hf_14a_info /
-//     pm3_hf_mfu_info / pm3_hf_15_info / pm3_hf_14b_info / pm3_hf_iclass_info — Medium: energise the LF/HF antenna
+//     pm3_hf_mfu_info / pm3_hf_15_info / pm3_hf_14b_info / pm3_hf_iclass_info / pm3_lf_t55xx_detect — Medium: energise the LF/HF antenna
 //     field to interrogate an unknown credential (exactly the tier of the
 //     Flipper rfid_read / nfc_detect reads). No clone, no write, no attack.
 //
@@ -43,6 +43,7 @@ func init() { //nolint:gochecknoinits
 	Register(pm3HF15InfoSpec)
 	Register(pm3HF14BInfoSpec)
 	Register(pm3HFICLASSInfoSpec)
+	Register(pm3LFT55xxDetectSpec)
 }
 
 // pm3PortSchema is the shared optional per-call port override.
@@ -378,5 +379,37 @@ func pm3HFICLASSInfoHandler(ctx context.Context, _ *Deps, p map[string]any) (str
 		return "", err
 	}
 	body, _ := json.MarshalIndent(pm3.ParseICLASS(out), "", "  ")
+	return string(body), nil
+}
+
+// --- pm3_lf_t55xx_detect ------------------------------------------------
+
+var pm3LFT55xxDetectSpec = Spec{
+	Name: "pm3_lf_t55xx_detect",
+	Description: "Read the **T55xx configuration** of a low-frequency tag on an attached Proxmark (the Iceman " +
+		"client's `lf t55xx detect`) — chip type, modulation, bit rate, Block0 and whether a password is set. " +
+		"Use it after `pm3_lf_search` shows a T55xx / unknown LF tag.\n\n" +
+		"This **energises the LF field**, so it is **Medium** risk (same tier as `pm3_lf_search`): it reads only " +
+		"the configuration block — no password attack, dump, wipe, write, emulate, or clone. Output is a " +
+		"structured envelope (online/found, chip type, modulation, bit rate, Block0, password_set) plus the " +
+		"verbatim report; `found` is true only when a configuration was reported and the client did not say " +
+		"detection failed. Parser patterns follow stable Iceman output and are not validated against a live " +
+		"Proxmark5. Requires the Iceman `pm3` client on the host.\n\n" +
+		"Source: native Proxmark integration (docs/catalog/gap-analysis.md pm3_* family).",
+	Schema:    json.RawMessage(pm3PortSchema),
+	Required:  nil,
+	Risk:      risk.Medium,
+	Group:     GroupHostTools,
+	AgentOnly: false,
+	Handler:   pm3LFT55xxDetectHandler,
+}
+
+func pm3LFT55xxDetectHandler(ctx context.Context, _ *Deps, p map[string]any) (string, error) {
+	c := pm3ClientFromArgs(p)
+	out, err := pm3Exec(ctx, c, "pm3_lf_t55xx_detect", "lf t55xx detect")
+	if err != nil && out == "" {
+		return "", err
+	}
+	body, _ := json.MarshalIndent(pm3.ParseT55xx(out), "", "  ")
 	return string(body), nil
 }
