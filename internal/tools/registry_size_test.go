@@ -3084,7 +3084,8 @@ func TestRegistrySize(t *testing.T) {
 	// queries), pm3_lf_search, pm3_hf_search (Medium, field-energising recon reads —
 	// same tier as the Flipper rfid_read / nfc_detect). Shells out to the Iceman
 	// `pm3` client. internal/tools + internal/pm3.
-	const expected = 712
+	// Added pm3_hf_14a_info (Medium, ISO14443-A card details via `hf 14a info`).
+	const expected = 713
 	if initialRegistrySize != expected {
 		t.Errorf("registry names at init = %d, want %d (wave-by-wave checked in §D of runbook)",
 			initialRegistrySize, expected)
