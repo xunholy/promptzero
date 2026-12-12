@@ -390,6 +390,10 @@ configuration block. Reads only (no key recovery, dump or write).
 modulation, bit rate, Block0 and password-set flag. Reads only (no password
 attack, dump, wipe or write).
 
+### `pm3_hf_felica_info` · medium
+`port` (optional). Runs `hf felica info` — reports FeliCa IDm and PMm.
+Reads only (no dump, write or emulate).
+
 ---
 
 ## BadUSB
