@@ -28,6 +28,7 @@ func TestPM3SpecsRegistered(t *testing.T) {
 		{"pm3_hf_iclass_info", risk.Medium},
 		{"pm3_lf_t55xx_detect", risk.Medium},
 		{"pm3_hf_felica_info", risk.Medium},
+		{"pm3_hw_tune", risk.Medium},
 	}
 	for _, tc := range cases {
 		spec, ok := Get(tc.name)
@@ -54,7 +55,7 @@ func TestPM3ClientNotInstalled(t *testing.T) {
 	t.Setenv("PROMPTZERO_PM3_BIN", "/nonexistent/path/to/pm3-xyzzy")
 	t.Setenv("PROMPTZERO_PM3_PORT", "")
 
-	for _, name := range []string{"pm3_hw_status", "pm3_hw_version", "pm3_lf_search", "pm3_hf_search", "pm3_hf_14a_info", "pm3_hf_mfu_info", "pm3_hf_15_info", "pm3_hf_14b_info", "pm3_hf_iclass_info", "pm3_lf_t55xx_detect", "pm3_hf_felica_info"} {
+	for _, name := range []string{"pm3_hw_status", "pm3_hw_version", "pm3_lf_search", "pm3_hf_search", "pm3_hf_14a_info", "pm3_hf_mfu_info", "pm3_hf_15_info", "pm3_hf_14b_info", "pm3_hf_iclass_info", "pm3_lf_t55xx_detect", "pm3_hf_felica_info", "pm3_hw_tune"} {
 		spec, ok := Get(name)
 		if !ok {
 			t.Fatalf("%s not registered", name)
