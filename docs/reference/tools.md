@@ -377,6 +377,10 @@ attack).
 chip-family type guess and manufacturer. Reads only (no dump, write or
 password attack).
 
+### `pm3_hf_14b_info` · medium
+`port` (optional). Runs `hf 14b info` — reports ISO14443-B card UID and
+ATQB. Reads only (no dump, write or password attack).
+
 ---
 
 ## BadUSB
