@@ -404,6 +404,10 @@ addressed and nothing is written.
 facility code, card number and raw value. Reads only (no clone, write or
 emulate).
 
+### `pm3_lf_em410x_read` · medium
+`port` (optional). Runs `lf em 410x reader` — reports the EM410x ID and RF
+clock. Reads only (no clone, write or emulate).
+
 ---
 
 ## BadUSB
