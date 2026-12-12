@@ -13,7 +13,7 @@
 //   - pm3_hw_status / pm3_hw_version — Low: device queries, no tag field
 //     is energised (analogous to gpio_read / device info).
 //   - pm3_lf_search / pm3_hf_search / pm3_hf_14a_info /
-//     pm3_hf_mfu_info / pm3_hf_15_info / pm3_hf_14b_info — Medium: energise the LF/HF antenna
+//     pm3_hf_mfu_info / pm3_hf_15_info / pm3_hf_14b_info / pm3_hf_iclass_info — Medium: energise the LF/HF antenna
 //     field to interrogate an unknown credential (exactly the tier of the
 //     Flipper rfid_read / nfc_detect reads). No clone, no write, no attack.
 //
@@ -42,6 +42,7 @@ func init() { //nolint:gochecknoinits
 	Register(pm3HFMFUInfoSpec)
 	Register(pm3HF15InfoSpec)
 	Register(pm3HF14BInfoSpec)
+	Register(pm3HFICLASSInfoSpec)
 }
 
 // pm3PortSchema is the shared optional per-call port override.
@@ -346,5 +347,36 @@ func pm3HF14BInfoHandler(ctx context.Context, _ *Deps, p map[string]any) (string
 		return "", err
 	}
 	body, _ := json.MarshalIndent(pm3.ParseISO14443B(out), "", "  ")
+	return string(body), nil
+}
+
+// --- pm3_hf_iclass_info -------------------------------------------------
+
+var pm3HFICLASSInfoSpec = Spec{
+	Name: "pm3_hf_iclass_info",
+	Description: "Read the **HID iCLASS card details** of a tag on an attached Proxmark (the Iceman client's " +
+		"`hf iclass info`) — CSN and configuration block. Use it after `pm3_hf_search` shows an " +
+		"iCLASS card.\n\n" +
+		"This **energises the HF field**, so it is **Medium** risk (same tier as `pm3_hf_14a_info`): it reads only " +
+		"the public CSN/config blocks — no key recovery, dump, write, emulate, or clone. Output is a structured " +
+		"envelope (online/found, CSN, config) plus the verbatim report; `found` is true only when a CSN was " +
+		"reported and the client did not say no tag was found. Parser patterns follow stable Iceman output and " +
+		"are not validated against a live Proxmark5. Requires the Iceman `pm3` client on the host.\n\n" +
+		"Source: native Proxmark integration (docs/catalog/gap-analysis.md pm3_* family).",
+	Schema:    json.RawMessage(pm3PortSchema),
+	Required:  nil,
+	Risk:      risk.Medium,
+	Group:     GroupHostTools,
+	AgentOnly: false,
+	Handler:   pm3HFICLASSInfoHandler,
+}
+
+func pm3HFICLASSInfoHandler(ctx context.Context, _ *Deps, p map[string]any) (string, error) {
+	c := pm3ClientFromArgs(p)
+	out, err := pm3Exec(ctx, c, "pm3_hf_iclass_info", "hf iclass info")
+	if err != nil && out == "" {
+		return "", err
+	}
+	body, _ := json.MarshalIndent(pm3.ParseICLASS(out), "", "  ")
 	return string(body), nil
 }
