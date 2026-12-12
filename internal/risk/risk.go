@@ -4077,7 +4077,7 @@ var toolLevels = func() map[string]Level {
 		// clone, write a blank, emulate, or run an attack — exactly the
 		// tier of the Flipper rfid_read / nfc_detect reads. (hw status /
 		// hw version are Low device queries, registered above.)
-		"pm3_lf_search", "pm3_hf_search", "pm3_hf_14a_info",
+		"pm3_lf_search", "pm3_hf_search", "pm3_hf_14a_info", "pm3_hf_mfu_info",
 		"ibutton_read",
 		"wifi_scan_ap", "wifi_scan_all",
 		"wifi_select_ap", "wifi_select_station", "wifi_select_ssid",
