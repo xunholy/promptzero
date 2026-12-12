@@ -3086,7 +3086,8 @@ func TestRegistrySize(t *testing.T) {
 	// `pm3` client. internal/tools + internal/pm3.
 	// Added pm3_hf_14a_info (Medium, ISO14443-A card details via `hf 14a info`).
 	// Added pm3_hf_mfu_info (Medium, Ultralight/NTAG tag details via `hf mfu info`).
-	const expected = 714
+	// Added pm3_hf_15_info (Medium, ISO15693 tag details via `hf 15 info`).
+	const expected = 715
 	if initialRegistrySize != expected {
 		t.Errorf("registry names at init = %d, want %d (wave-by-wave checked in §D of runbook)",
 			initialRegistrySize, expected)

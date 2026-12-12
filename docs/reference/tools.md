@@ -372,6 +372,11 @@ reports UID, ATQA, SAK, the client's possible-type guess, PRNG assessment
 UID, manufacturer and lock bytes. Reads only (no dump, write or password
 attack).
 
+### `pm3_hf_15_info` · medium
+`port` (optional). Runs `hf 15 info` — reports ISO15693 (vicinity) tag UID,
+chip-family type guess and manufacturer. Reads only (no dump, write or
+password attack).
+
 ---
 
 ## BadUSB

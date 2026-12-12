@@ -13,7 +13,7 @@
 //   - pm3_hw_status / pm3_hw_version — Low: device queries, no tag field
 //     is energised (analogous to gpio_read / device info).
 //   - pm3_lf_search / pm3_hf_search / pm3_hf_14a_info /
-//     pm3_hf_mfu_info — Medium: energise the LF/HF antenna
+//     pm3_hf_mfu_info / pm3_hf_15_info — Medium: energise the LF/HF antenna
 //     field to interrogate an unknown credential (exactly the tier of the
 //     Flipper rfid_read / nfc_detect reads). No clone, no write, no attack.
 //
@@ -40,6 +40,7 @@ func init() { //nolint:gochecknoinits
 	Register(pm3HFSearchSpec)
 	Register(pm3HF14AInfoSpec)
 	Register(pm3HFMFUInfoSpec)
+	Register(pm3HF15InfoSpec)
 }
 
 // pm3PortSchema is the shared optional per-call port override.
@@ -282,5 +283,36 @@ func pm3HFMFUInfoHandler(ctx context.Context, _ *Deps, p map[string]any) (string
 		return "", err
 	}
 	body, _ := json.MarshalIndent(pm3.ParseMifareUltralight(out), "", "  ")
+	return string(body), nil
+}
+
+// --- pm3_hf_15_info ----------------------------------------------------
+
+var pm3HF15InfoSpec = Spec{
+	Name: "pm3_hf_15_info",
+	Description: "Read the **ISO15693 (vicinity) tag details** of a tag on an attached Proxmark (the Iceman client's " +
+		"`hf 15 info`) — UID, chip-family TYPE guess and manufacturer. Use it after `pm3_hf_search` shows an " +
+		"ISO15693 tag (e.g. NXP ICODE SLI/SLIX, TI Tag-it).\n\n" +
+		"This **energises the HF field**, so it is **Medium** risk (same tier as `pm3_hf_14a_info`): it reads only " +
+		"— no dump, write, emulate, password attack, or clone. Output is a structured envelope (online/found, UID, " +
+		"type, manufacturer) plus the verbatim report; `found` is true only when a UID was reported and the client " +
+		"did not say no tag was found. Parser patterns follow stable Iceman output and are not validated against a " +
+		"live Proxmark5. Requires the Iceman `pm3` client on the host.\n\n" +
+		"Source: native Proxmark integration (docs/catalog/gap-analysis.md pm3_* family).",
+	Schema:    json.RawMessage(pm3PortSchema),
+	Required:  nil,
+	Risk:      risk.Medium,
+	Group:     GroupHostTools,
+	AgentOnly: false,
+	Handler:   pm3HF15InfoHandler,
+}
+
+func pm3HF15InfoHandler(ctx context.Context, _ *Deps, p map[string]any) (string, error) {
+	c := pm3ClientFromArgs(p)
+	out, err := pm3Exec(ctx, c, "pm3_hf_15_info", "hf 15 info")
+	if err != nil && out == "" {
+		return "", err
+	}
+	body, _ := json.MarshalIndent(pm3.ParseISO15693(out), "", "  ")
 	return string(body), nil
 }
