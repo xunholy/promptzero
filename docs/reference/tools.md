@@ -367,6 +367,11 @@ reports UID, ATQA, SAK, the client's possible-type guess, PRNG assessment
 (weak/hard) and magic-card capability. Reads only; pair with
 `nfc_iso14443a_identify`.
 
+### `pm3_hf_mfu_info` · medium
+`port` (optional). Runs `hf mfu info` — reports MIFARE Ultralight/NTAG type,
+UID, manufacturer and lock bytes. Reads only (no dump, write or password
+attack).
+
 ---
 
 ## BadUSB
