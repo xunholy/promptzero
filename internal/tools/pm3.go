@@ -13,7 +13,7 @@
 //   - pm3_hw_status / pm3_hw_version — Low: device queries, no tag field
 //     is energised (analogous to gpio_read / device info).
 //   - pm3_lf_search / pm3_hf_search / pm3_hf_14a_info /
-//     pm3_hf_mfu_info / pm3_hf_15_info / pm3_hf_14b_info / pm3_hf_iclass_info / pm3_lf_t55xx_detect / pm3_hf_felica_info — Medium: energise the LF/HF antenna
+//     pm3_hf_mfu_info / pm3_hf_15_info / pm3_hf_14b_info / pm3_hf_iclass_info / pm3_lf_t55xx_detect / pm3_hf_felica_info / pm3_hw_tune — Medium: energise the LF/HF antenna
 //     field to interrogate an unknown credential (exactly the tier of the
 //     Flipper rfid_read / nfc_detect reads). No clone, no write, no attack.
 //
@@ -45,6 +45,7 @@ func init() { //nolint:gochecknoinits
 	Register(pm3HFICLASSInfoSpec)
 	Register(pm3LFT55xxDetectSpec)
 	Register(pm3HFFeliCaInfoSpec)
+	Register(pm3HWTuneSpec)
 }
 
 // pm3PortSchema is the shared optional per-call port override.
@@ -442,5 +443,35 @@ func pm3HFFeliCaInfoHandler(ctx context.Context, _ *Deps, p map[string]any) (str
 		return "", err
 	}
 	body, _ := json.MarshalIndent(pm3.ParseFeliCa(out), "", "  ")
+	return string(body), nil
+}
+
+// --- pm3_hw_tune --------------------------------------------------------
+
+var pm3HWTuneSpec = Spec{
+	Name: "pm3_hw_tune",
+	Description: "Measure the **LF/HF antenna health** of an attached Proxmark (the Iceman client's `hw tune`) — " +
+		"antenna voltage at 125/134 kHz and 13.56 MHz plus the client's OK/unusable verdict. Use it to diagnose " +
+		"weak or failed reads before blaming the tag.\n\n" +
+		"This **briefly energises the LF and HF antennas** (no tag is addressed), so it is **Medium** risk, the same " +
+		"tier as the other field-energising reads. Output is a structured envelope (per-band readings, optimal " +
+		"point, status) plus the verbatim report. Parser patterns follow stable Iceman output and are not " +
+		"validated against a live Proxmark5. Requires the Iceman `pm3` client on the host.\n\n" +
+		"Source: native Proxmark integration (docs/catalog/gap-analysis.md pm3_* family).",
+	Schema:    json.RawMessage(pm3PortSchema),
+	Required:  nil,
+	Risk:      risk.Medium,
+	Group:     GroupHostTools,
+	AgentOnly: false,
+	Handler:   pm3HWTuneHandler,
+}
+
+func pm3HWTuneHandler(ctx context.Context, _ *Deps, p map[string]any) (string, error) {
+	c := pm3ClientFromArgs(p)
+	out, err := pm3Exec(ctx, c, "pm3_hw_tune", "hw tune")
+	if err != nil && out == "" {
+		return "", err
+	}
+	body, _ := json.MarshalIndent(pm3.ParseTune(out), "", "  ")
 	return string(body), nil
 }

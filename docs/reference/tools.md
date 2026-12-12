@@ -394,6 +394,11 @@ attack, dump, wipe or write).
 `port` (optional). Runs `hf felica info` — reports FeliCa IDm and PMm.
 Reads only (no dump, write or emulate).
 
+### `pm3_hw_tune` · medium
+`port` (optional). Runs `hw tune` — LF/HF antenna voltage readings and the
+client's OK/unusable verdict. Briefly energises the antennas; no tag is
+addressed and nothing is written.
+
 ---
 
 ## BadUSB
