@@ -162,7 +162,7 @@ var pm3LFSearchSpec = Spec{
 		"recon read.\n\n" +
 		"This **energises the RF field** to interrogate whatever tag is in range, so it is **Medium** risk (same " +
 		"tier as the Flipper LF/NFC reads): it reads only — it does **not** clone, write a blank, or transmit an " +
-		"attack. Output is the client's verbatim report; PromptZero does not re-interpret the demod result here " +
+		"attack. Output is a structured envelope (online/found, technologies, EM410x ID) plus the client's verbatim report; PromptZero does not re-interpret the demod result further " +
 		"(the project's offline decoders — em4100_decode, rfid_pacs_decode, ioprox_decode, t5577_config_decode, " +
 		"… — can structure the recovered block). Requires the Iceman `pm3` client on the host.\n\n" +
 		"Source: native Proxmark integration milestone 1 (docs/catalog/gap-analysis.md pm3_* family).",
@@ -188,7 +188,7 @@ var pm3HFSearchSpec = Spec{
 		"Proxmark counterpart to the Flipper `nfc_detect` recon read.\n\n" +
 		"This **energises the RF field** to interrogate whatever card is in range, so it is **Medium** risk (same " +
 		"tier as the Flipper NFC reads): it reads only — it does **not** clone, write, emulate, or run a key-" +
-		"recovery attack. Output is the client's verbatim report; the project's offline decoders " +
+		"recovery attack. Output is a structured envelope (online/found, technologies, UID/ATQA/SAK) plus the client's verbatim report; the project's offline decoders " +
 		"(nfc_iso14443a_identify, nfc_felica_decode, iclass_*, mifare_classic_parse, …) can structure what it " +
 		"recovers. Requires the Iceman `pm3` client on the host.\n\n" +
 		"Source: native Proxmark integration milestone 1 (docs/catalog/gap-analysis.md pm3_* family).",
@@ -205,28 +205,15 @@ func pm3HFSearchHandler(ctx context.Context, _ *Deps, p map[string]any) (string,
 }
 
 // pm3SearchHandler is the shared body for the lf/hf search recon tools. It
-// returns a small JSON envelope: the online flag (so the agent can tell a
-// "no tag found" from a "no device") plus the verbatim client report.
+// returns the structured pm3.SearchResult: online/found flags (so the agent
+// can tell "no tag" from "no device"), any identifiers the parser could
+// confirm, and the verbatim client report.
 func pm3SearchHandler(ctx context.Context, p map[string]any, tool, command string) (string, error) {
 	c := pm3ClientFromArgs(p)
 	out, err := pm3Exec(ctx, c, tool, command)
 	if err != nil && out == "" {
 		return "", err
 	}
-	env := struct {
-		Online bool     `json:"online"`
-		Notes  []string `json:"notes,omitempty"`
-		Report string   `json:"report"`
-	}{
-		Online: !pm3.LooksOffline(out),
-		Report: out,
-	}
-	if !env.Online {
-		env.Notes = append(env.Notes, "client reports no reachable Proxmark — the report reflects the client only; check the USB/usbipd binding and that client and device firmware versions match")
-	}
-	if strings.TrimSpace(out) == "" {
-		env.Notes = append(env.Notes, "empty report — the search produced no output")
-	}
-	body, _ := json.MarshalIndent(env, "", "  ")
+	body, _ := json.MarshalIndent(pm3.ParseSearch(out), "", "  ")
 	return string(body), nil
 }
