@@ -775,7 +775,7 @@ var pm3LFJablotronReadSpec = Spec{
 		"Use it after `pm3_lf_search` shows a Jablotron tag.\n\n" +
 		"This **energises the LF field**, so it is **Medium** risk (same tier as `pm3_lf_search`): it reads only " +
 		"— no clone, write, emulate, or brute force. Output is a structured envelope (online/found, " +
-		"card_number, raw) plus the verbatim report; `found` is true only when an ioProx credential " +
+		"card_number, raw) plus the verbatim report; `found` is true only when a Jablotron credential " +
 		"line was reported and the client did not say no tag was found. Parser patterns follow stable Iceman " +
 		"output and are not validated against a live Proxmark5. Requires the Iceman `pm3` client on the host.\n\n" +
 		"Source: native Proxmark integration (docs/catalog/gap-analysis.md pm3_* family).",
