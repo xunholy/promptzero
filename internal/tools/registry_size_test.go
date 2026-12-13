@@ -3099,7 +3099,8 @@ func TestRegistrySize(t *testing.T) {
 	// Added pm3_lf_paradox_read (Medium, Paradox credential via `lf paradox reader`).
 	// Added pm3_lf_pyramid_read (Medium, Pyramid credential via `lf pyramid reader`).
 	// Added pm3_lf_viking_read (Medium, Viking credential via `lf viking reader`).
-	const expected = 727
+	// Added pm3_lf_fdxb_read (Medium, FDX-B animal tag via `lf fdxb reader`).
+	const expected = 728
 	if initialRegistrySize != expected {
 		t.Errorf("registry names at init = %d, want %d (wave-by-wave checked in §D of runbook)",
 			initialRegistrySize, expected)
