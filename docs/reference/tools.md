@@ -430,6 +430,11 @@ card number and raw blob. Reads only (no clone, write or emulate).
 `port` (optional). Runs `lf viking reader` — reports the Viking card ID and raw
 blob. Reads only (no clone, write or emulate).
 
+### `pm3_lf_fdxb_read` · medium
+`port` (optional). Runs `lf fdxb reader` — reports the FDX-B (ISO 11784/5 animal
+tag) animal ID, country code and national code. Reads only (no clone, write or
+emulate).
+
 ---
 
 ## BadUSB
