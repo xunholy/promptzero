@@ -426,6 +426,10 @@ card number and raw blob. Reads only (no clone, write or emulate).
 `port` (optional). Runs `lf nexwatch reader` — reports the NexWatch ID and
 raw blob. Reads only (no clone, write or emulate).
 
+### `pm3_lf_gproxii_read` · medium
+`port` (optional). Runs `lf gproxii reader` — reports the Guardall G-Prox II
+facility code, card number and raw blob. Reads only (no clone, write or emulate).
+
 ### `pm3_lf_pyramid_read` · medium
 `port` (optional). Runs `lf pyramid reader` — reports the Pyramid facility code,
 card number and raw blob. Reads only (no clone, write or emulate).
