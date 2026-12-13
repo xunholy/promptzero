@@ -426,6 +426,10 @@ card number and raw blob. Reads only (no clone, write or emulate).
 `port` (optional). Runs `lf pyramid reader` — reports the Pyramid facility code,
 card number and raw blob. Reads only (no clone, write or emulate).
 
+### `pm3_lf_viking_read` · medium
+`port` (optional). Runs `lf viking reader` — reports the Viking card ID and raw
+blob. Reads only (no clone, write or emulate).
+
 ---
 
 ## BadUSB
