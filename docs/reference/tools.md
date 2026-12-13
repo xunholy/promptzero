@@ -440,6 +440,10 @@ emulate).
 facility code, card number and raw blob. Reads only (no clone, write or
 emulate).
 
+### `pm3_lf_jablotron_read` · medium
+`port` (optional). Runs `lf jablotron reader` — reports the Jablotron card
+number and raw blob. Reads only (no clone, write or emulate).
+
 ---
 
 ## BadUSB
