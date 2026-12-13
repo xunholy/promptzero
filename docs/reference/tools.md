@@ -435,6 +435,11 @@ blob. Reads only (no clone, write or emulate).
 tag) animal ID, country code and national code. Reads only (no clone, write or
 emulate).
 
+### `pm3_lf_ioprox_read` · medium
+`port` (optional). Runs `lf io reader` — reports the Kantech ioProx XSF version,
+facility code, card number and raw blob. Reads only (no clone, write or
+emulate).
+
 ---
 
 ## BadUSB
