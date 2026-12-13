@@ -413,6 +413,11 @@ clock. Reads only (no clone, write or emulate).
 (64/224-bit) and facility/card number when decoded. Reads only (no clone, write
 or emulate).
 
+### `pm3_lf_awid_read` · medium
+`port` (optional). Runs `lf awid reader` — reports the AWID format length,
+facility code, card number and raw blob. Reads only (no clone, write or
+emulate).
+
 ---
 
 ## BadUSB
