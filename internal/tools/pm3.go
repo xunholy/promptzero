@@ -13,7 +13,7 @@
 //   - pm3_hw_status / pm3_hw_version — Low: device queries, no tag field
 //     is energised (analogous to gpio_read / device info).
 //   - pm3_lf_search / pm3_hf_search / pm3_hf_14a_info /
-//     pm3_hf_mfu_info / pm3_hf_15_info / pm3_hf_14b_info / pm3_hf_iclass_info / pm3_lf_t55xx_detect / pm3_hf_felica_info / pm3_hw_tune / pm3_lf_hid_read / pm3_lf_em410x_read — Medium: energise the LF/HF antenna
+//     pm3_hf_mfu_info / pm3_hf_15_info / pm3_hf_14b_info / pm3_hf_iclass_info / pm3_lf_t55xx_detect / pm3_hf_felica_info / pm3_hw_tune / pm3_lf_hid_read / pm3_lf_em410x_read / pm3_lf_indala_read — Medium: energise the LF/HF antenna
 //     field to interrogate an unknown credential (exactly the tier of the
 //     Flipper rfid_read / nfc_detect reads). No clone, no write, no attack.
 //
@@ -48,6 +48,7 @@ func init() { //nolint:gochecknoinits
 	Register(pm3HWTuneSpec)
 	Register(pm3LFHIDReadSpec)
 	Register(pm3LFEM410xReadSpec)
+	Register(pm3LFIndalaReadSpec)
 }
 
 // pm3PortSchema is the shared optional per-call port override.
@@ -538,5 +539,36 @@ func pm3LFEM410xReadHandler(ctx context.Context, _ *Deps, p map[string]any) (str
 		return "", err
 	}
 	body, _ := json.MarshalIndent(pm3.ParseEM410x(out), "", "  ")
+	return string(body), nil
+}
+
+// --- pm3_lf_indala_read -------------------------------------------------
+
+var pm3LFIndalaReadSpec = Spec{
+	Name: "pm3_lf_indala_read",
+	Description: "Read the **Indala (Motorola) credential** of a tag on an attached Proxmark (the Iceman client's " +
+		"`lf indala reader`) — the raw 64/224-bit value and, when the client decodes it, facility code and card " +
+		"number. Use it after `pm3_lf_search` shows an Indala tag.\n\n" +
+		"This **energises the LF field**, so it is **Medium** risk (same tier as `pm3_lf_search`): it reads only " +
+		"— no clone, write, emulate, or brute force. Output is a structured envelope (online/found, raw, bits, " +
+		"facility_code, card_number) plus the verbatim report; `found` is true only when a raw credential was " +
+		"reported and the client did not say no tag was found. Parser patterns follow stable Iceman output and " +
+		"are not validated against a live Proxmark5. Requires the Iceman `pm3` client on the host.\n\n" +
+		"Source: native Proxmark integration (docs/catalog/gap-analysis.md pm3_* family).",
+	Schema:    json.RawMessage(pm3PortSchema),
+	Required:  nil,
+	Risk:      risk.Medium,
+	Group:     GroupHostTools,
+	AgentOnly: false,
+	Handler:   pm3LFIndalaReadHandler,
+}
+
+func pm3LFIndalaReadHandler(ctx context.Context, _ *Deps, p map[string]any) (string, error) {
+	c := pm3ClientFromArgs(p)
+	out, err := pm3Exec(ctx, c, "pm3_lf_indala_read", "lf indala reader")
+	if err != nil && out == "" {
+		return "", err
+	}
+	body, _ := json.MarshalIndent(pm3.ParseIndala(out), "", "  ")
 	return string(body), nil
 }

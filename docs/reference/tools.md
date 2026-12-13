@@ -408,6 +408,11 @@ emulate).
 `port` (optional). Runs `lf em 410x reader` — reports the EM410x ID and RF
 clock. Reads only (no clone, write or emulate).
 
+### `pm3_lf_indala_read` · medium
+`port` (optional). Runs `lf indala reader` — reports the raw Indala credential
+(64/224-bit) and facility/card number when decoded. Reads only (no clone, write
+or emulate).
+
 ---
 
 ## BadUSB
