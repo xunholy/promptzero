@@ -3102,7 +3102,8 @@ func TestRegistrySize(t *testing.T) {
 	// Added pm3_lf_fdxb_read (Medium, FDX-B animal tag via `lf fdxb reader`).
 	// Added pm3_lf_ioprox_read (Medium, Kantech ioProx via `lf io reader`).
 	// Added pm3_lf_jablotron_read (Medium, Jablotron via `lf jablotron reader`).
-	const expected = 730
+	// Added pm3_lf_nexwatch_read (Medium, NexWatch via `lf nexwatch reader`).
+	const expected = 731
 	if initialRegistrySize != expected {
 		t.Errorf("registry names at init = %d, want %d (wave-by-wave checked in §D of runbook)",
 			initialRegistrySize, expected)
