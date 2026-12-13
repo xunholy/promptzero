@@ -3096,7 +3096,8 @@ func TestRegistrySize(t *testing.T) {
 	// Added pm3_lf_em410x_read (Medium, EM410x ID via `lf em 410x reader`).
 	// Added pm3_lf_indala_read (Medium, Indala credential via `lf indala reader`).
 	// Added pm3_lf_awid_read (Medium, AWID credential via `lf awid reader`).
-	const expected = 724
+	// Added pm3_lf_paradox_read (Medium, Paradox credential via `lf paradox reader`).
+	const expected = 725
 	if initialRegistrySize != expected {
 		t.Errorf("registry names at init = %d, want %d (wave-by-wave checked in §D of runbook)",
 			initialRegistrySize, expected)

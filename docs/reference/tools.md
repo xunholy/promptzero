@@ -418,6 +418,10 @@ or emulate).
 facility code, card number and raw blob. Reads only (no clone, write or
 emulate).
 
+### `pm3_lf_paradox_read` · medium
+`port` (optional). Runs `lf paradox reader` — reports the Paradox facility code,
+card number and raw blob. Reads only (no clone, write or emulate).
+
 ---
 
 ## BadUSB
