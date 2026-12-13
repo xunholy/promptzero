@@ -4079,7 +4079,7 @@ var toolLevels = func() map[string]Level {
 		// hw version are Low device queries, registered above.)
 		"pm3_lf_search", "pm3_hf_search", "pm3_hf_14a_info", "pm3_hf_mfu_info",
 		"pm3_hf_15_info", "pm3_hf_14b_info", "pm3_hf_iclass_info",
-		"pm3_lf_t55xx_detect", "pm3_hf_felica_info", "pm3_hw_tune", "pm3_lf_hid_read", "pm3_lf_em410x_read", "pm3_lf_indala_read",
+		"pm3_lf_t55xx_detect", "pm3_hf_felica_info", "pm3_hw_tune", "pm3_lf_hid_read", "pm3_lf_em410x_read", "pm3_lf_indala_read", "pm3_lf_awid_read",
 		"ibutton_read",
 		"wifi_scan_ap", "wifi_scan_all",
 		"wifi_select_ap", "wifi_select_station", "wifi_select_ssid",
