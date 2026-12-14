@@ -443,6 +443,10 @@ clone, write or emulate).
 `port` (optional). Runs `lf noralsy reader` — reports the Noralsy card number,
 year and raw blob. Reads only (no clone, write or emulate).
 
+### `pm3_lf_securakey_read` · medium
+`port` (optional). Runs `lf securakey reader` — reports the Securakey facility
+code, card number and raw blob. Reads only (no clone, write or emulate).
+
 ### `pm3_lf_pyramid_read` · medium
 `port` (optional). Runs `lf pyramid reader` — reports the Pyramid facility code,
 card number and raw blob. Reads only (no clone, write or emulate).
