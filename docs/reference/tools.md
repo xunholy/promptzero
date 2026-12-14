@@ -434,6 +434,11 @@ facility code, card number and raw blob. Reads only (no clone, write or emulate)
 `port` (optional). Runs `lf gallagher reader` — reports the Gallagher region,
 facility code, card number, issue level and raw blob. Reads only (no clone, write or emulate).
 
+### `pm3_lf_keri_read` · medium
+`port` (optional). Runs `lf keri reader` — reports the Keri internal ID (plus
+facility code and card number for the MS format) and raw blob. Reads only (no
+clone, write or emulate).
+
 ### `pm3_lf_pyramid_read` · medium
 `port` (optional). Runs `lf pyramid reader` — reports the Pyramid facility code,
 card number and raw blob. Reads only (no clone, write or emulate).
