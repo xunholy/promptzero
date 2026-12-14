@@ -46,6 +46,7 @@ func TestPM3SpecsRegistered(t *testing.T) {
 		{"pm3_lf_noralsy_read", risk.Medium},
 		{"pm3_lf_securakey_read", risk.Medium},
 		{"pm3_lf_visa2000_read", risk.Medium},
+		{"pm3_lf_pac_read", risk.Medium},
 	}
 	for _, tc := range cases {
 		spec, ok := Get(tc.name)
@@ -72,7 +73,7 @@ func TestPM3ClientNotInstalled(t *testing.T) {
 	t.Setenv("PROMPTZERO_PM3_BIN", "/nonexistent/path/to/pm3-xyzzy")
 	t.Setenv("PROMPTZERO_PM3_PORT", "")
 
-	for _, name := range []string{"pm3_hw_status", "pm3_hw_version", "pm3_lf_search", "pm3_hf_search", "pm3_hf_14a_info", "pm3_hf_mfu_info", "pm3_hf_15_info", "pm3_hf_14b_info", "pm3_hf_iclass_info", "pm3_lf_t55xx_detect", "pm3_hf_felica_info", "pm3_hw_tune", "pm3_lf_hid_read", "pm3_lf_em410x_read", "pm3_lf_indala_read", "pm3_lf_awid_read", "pm3_lf_paradox_read", "pm3_lf_pyramid_read", "pm3_lf_viking_read", "pm3_lf_fdxb_read", "pm3_lf_ioprox_read", "pm3_lf_jablotron_read", "pm3_lf_nexwatch_read", "pm3_lf_gproxii_read", "pm3_lf_gallagher_read", "pm3_lf_keri_read", "pm3_lf_noralsy_read", "pm3_lf_securakey_read", "pm3_lf_visa2000_read"} {
+	for _, name := range []string{"pm3_hw_status", "pm3_hw_version", "pm3_lf_search", "pm3_hf_search", "pm3_hf_14a_info", "pm3_hf_mfu_info", "pm3_hf_15_info", "pm3_hf_14b_info", "pm3_hf_iclass_info", "pm3_lf_t55xx_detect", "pm3_hf_felica_info", "pm3_hw_tune", "pm3_lf_hid_read", "pm3_lf_em410x_read", "pm3_lf_indala_read", "pm3_lf_awid_read", "pm3_lf_paradox_read", "pm3_lf_pyramid_read", "pm3_lf_viking_read", "pm3_lf_fdxb_read", "pm3_lf_ioprox_read", "pm3_lf_jablotron_read", "pm3_lf_nexwatch_read", "pm3_lf_gproxii_read", "pm3_lf_gallagher_read", "pm3_lf_keri_read", "pm3_lf_noralsy_read", "pm3_lf_securakey_read", "pm3_lf_visa2000_read", "pm3_lf_pac_read"} {
 		spec, ok := Get(name)
 		if !ok {
 			t.Fatalf("%s not registered", name)

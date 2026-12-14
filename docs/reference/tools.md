@@ -451,6 +451,10 @@ code, card number and raw blob. Reads only (no clone, write or emulate).
 `port` (optional). Runs `lf visa2000 reader` — reports the Visa2000 card number
 and raw blob. Reads only (no clone, write or emulate).
 
+### `pm3_lf_pac_read` · medium
+`port` (optional). Runs `lf pac reader` — reports the PAC/Stanley card ID
+and raw blob. Reads only (no clone, write or emulate).
+
 ### `pm3_lf_pyramid_read` · medium
 `port` (optional). Runs `lf pyramid reader` — reports the Pyramid facility code,
 card number and raw blob. Reads only (no clone, write or emulate).
