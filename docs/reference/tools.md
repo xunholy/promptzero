@@ -439,6 +439,10 @@ facility code, card number, issue level and raw blob. Reads only (no clone, writ
 facility code and card number for the MS format) and raw blob. Reads only (no
 clone, write or emulate).
 
+### `pm3_lf_noralsy_read` · medium
+`port` (optional). Runs `lf noralsy reader` — reports the Noralsy card number,
+year and raw blob. Reads only (no clone, write or emulate).
+
 ### `pm3_lf_pyramid_read` · medium
 `port` (optional). Runs `lf pyramid reader` — reports the Pyramid facility code,
 card number and raw blob. Reads only (no clone, write or emulate).
