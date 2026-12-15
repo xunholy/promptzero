@@ -463,6 +463,10 @@ raw blob. Reads only (no clone, write or emulate).
 `port` (optional). Runs `lf motorola reader` — reports the Motorola card value and
 raw blob. Reads only (no clone, write or emulate).
 
+### `pm3_lf_cotag_read` · medium
+`port` (optional). Runs `lf cotag reader` — reports the COTAG card value and
+raw blob. Reads only (no clone, write or emulate).
+
 ### `pm3_lf_nedap_read` · medium
 `port` (optional). Runs `lf nedap reader` — reports the Nedap card value and
 raw blob. Reads only (no clone, write or emulate).
