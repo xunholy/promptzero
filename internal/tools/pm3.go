@@ -13,7 +13,7 @@
 //   - pm3_hw_status / pm3_hw_version — Low: device queries, no tag field
 //     is energised (analogous to gpio_read / device info).
 //   - pm3_lf_search / pm3_hf_search / pm3_hf_14a_info /
-//     pm3_hf_mfu_info / pm3_hf_15_info / pm3_hf_14b_info / pm3_hf_iclass_info / pm3_lf_t55xx_detect / pm3_hf_felica_info / pm3_hw_tune / pm3_lf_hid_read / pm3_lf_em410x_read / pm3_lf_indala_read / pm3_lf_awid_read / pm3_lf_paradox_read / pm3_lf_pyramid_read / pm3_lf_viking_read / pm3_lf_fdxb_read / pm3_lf_ioprox_read / pm3_lf_jablotron_read / pm3_lf_nexwatch_read / pm3_lf_gproxii_read / pm3_lf_gallagher_read / pm3_lf_keri_read / pm3_lf_noralsy_read / pm3_lf_securakey_read / pm3_lf_visa2000_read / pm3_lf_pac_read — Medium: energise the LF/HF antenna
+//     pm3_hf_mfu_info / pm3_hf_15_info / pm3_hf_14b_info / pm3_hf_iclass_info / pm3_lf_t55xx_detect / pm3_hf_felica_info / pm3_hw_tune / pm3_lf_hid_read / pm3_lf_em410x_read / pm3_lf_indala_read / pm3_lf_awid_read / pm3_lf_paradox_read / pm3_lf_pyramid_read / pm3_lf_viking_read / pm3_lf_fdxb_read / pm3_lf_ioprox_read / pm3_lf_jablotron_read / pm3_lf_nexwatch_read / pm3_lf_gproxii_read / pm3_lf_gallagher_read / pm3_lf_keri_read / pm3_lf_noralsy_read / pm3_lf_securakey_read / pm3_lf_visa2000_read / pm3_lf_pac_read / pm3_lf_presco_read — Medium: energise the LF/HF antenna
 //     field to interrogate an unknown credential (exactly the tier of the
 //     Flipper rfid_read / nfc_detect reads). No clone, no write, no attack.
 //
@@ -64,6 +64,7 @@ func init() { //nolint:gochecknoinits
 	Register(pm3LFSecurakeyReadSpec)
 	Register(pm3LFVisa2000ReadSpec)
 	Register(pm3LFPACReadSpec)
+	Register(pm3LFPrescoReadSpec)
 }
 
 // pm3PortSchema is the shared optional per-call port override.
@@ -1050,5 +1051,36 @@ func pm3LFPACReadHandler(ctx context.Context, _ *Deps, p map[string]any) (string
 		return "", err
 	}
 	body, _ := json.MarshalIndent(pm3.ParsePAC(out), "", "  ")
+	return string(body), nil
+}
+
+// --- pm3_lf_presco_read -------------------------------------------------
+
+var pm3LFPrescoReadSpec = Spec{
+	Name: "pm3_lf_presco_read",
+	Description: "Read the **Presco credential** of a tag on an attached Proxmark (the Iceman client's " +
+		"`lf presco reader`) — site code, user code and full code. " +
+		"Use it after `pm3_lf_search` shows a Presco tag.\n\n" +
+		"This **energises the LF field**, so it is **Medium** risk (same tier as `pm3_lf_search`): it reads only " +
+		"— no clone, write, emulate, or brute force. Output is a structured envelope (online/found, " +
+		"site_code, user_code, full_code) plus the verbatim report; `found` is true only when a Presco credential " +
+		"line was reported and the client did not say no tag was found. Parser patterns follow stable Iceman " +
+		"output and are not validated against a live Proxmark5. Requires the Iceman `pm3` client on the host.\n\n" +
+		"Source: native Proxmark integration (docs/catalog/gap-analysis.md pm3_* family).",
+	Schema:    json.RawMessage(pm3PortSchema),
+	Required:  nil,
+	Risk:      risk.Medium,
+	Group:     GroupHostTools,
+	AgentOnly: false,
+	Handler:   pm3LFPrescoReadHandler,
+}
+
+func pm3LFPrescoReadHandler(ctx context.Context, _ *Deps, p map[string]any) (string, error) {
+	c := pm3ClientFromArgs(p)
+	out, err := pm3Exec(ctx, c, "pm3_lf_presco_read", "lf presco reader")
+	if err != nil && out == "" {
+		return "", err
+	}
+	body, _ := json.MarshalIndent(pm3.ParsePresco(out), "", "  ")
 	return string(body), nil
 }
