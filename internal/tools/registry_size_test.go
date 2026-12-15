@@ -3111,7 +3111,8 @@ func TestRegistrySize(t *testing.T) {
 	// Added pm3_lf_visa2000_read (Medium, Visa2000 via `lf visa2000 reader`).
 	// Added pm3_lf_pac_read (Medium, PAC/Stanley via `lf pac reader`).
 	// Added pm3_lf_presco_read (Medium, Presco via `lf presco reader`).
-	const expected = 739
+	// Added pm3_lf_idteck_read (Medium, Idteck via `lf idteck reader`).
+	const expected = 740
 	if initialRegistrySize != expected {
 		t.Errorf("registry names at init = %d, want %d (wave-by-wave checked in §D of runbook)",
 			initialRegistrySize, expected)
