@@ -459,6 +459,10 @@ and raw blob. Reads only (no clone, write or emulate).
 `port` (optional). Runs `lf idteck reader` — reports the Idteck card value and
 raw blob. Reads only (no clone, write or emulate).
 
+### `pm3_lf_motorola_read` · medium
+`port` (optional). Runs `lf motorola reader` — reports the Motorola card value and
+raw blob. Reads only (no clone, write or emulate).
+
 ### `pm3_lf_presco_read` · medium
 `port` (optional). Runs `lf presco reader` — reports the Presco site code, user
 code and full code. Reads only (no clone, write or emulate).
