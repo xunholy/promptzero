@@ -455,6 +455,10 @@ and raw blob. Reads only (no clone, write or emulate).
 `port` (optional). Runs `lf pac reader` — reports the PAC/Stanley card ID
 and raw blob. Reads only (no clone, write or emulate).
 
+### `pm3_lf_idteck_read` · medium
+`port` (optional). Runs `lf idteck reader` — reports the Idteck card value and
+raw blob. Reads only (no clone, write or emulate).
+
 ### `pm3_lf_presco_read` · medium
 `port` (optional). Runs `lf presco reader` — reports the Presco site code, user
 code and full code. Reads only (no clone, write or emulate).
