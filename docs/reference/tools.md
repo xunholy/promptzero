@@ -463,6 +463,10 @@ raw blob. Reads only (no clone, write or emulate).
 `port` (optional). Runs `lf motorola reader` — reports the Motorola card value and
 raw blob. Reads only (no clone, write or emulate).
 
+### `pm3_hf_mfdes_info` · medium
+`port` (optional). Runs `hf mfdes info` — reports the DESFire UID, vendor, generation
+and storage size. Reads only (no auth, dump, write or format).
+
 ### `pm3_lf_cotag_read` · medium
 `port` (optional). Runs `lf cotag reader` — reports the COTAG card value and
 raw blob. Reads only (no clone, write or emulate).

@@ -3115,7 +3115,8 @@ func TestRegistrySize(t *testing.T) {
 	// Added pm3_lf_motorola_read (Medium, Motorola via `lf motorola reader`).
 	// Added pm3_lf_nedap_read (Medium, Nedap via `lf nedap reader`).
 	// Added pm3_lf_cotag_read (Medium, COTAG via `lf cotag reader`).
-	const expected = 743
+	// Added pm3_hf_mfdes_info (Medium, DESFire via `hf mfdes info`).
+	const expected = 744
 	if initialRegistrySize != expected {
 		t.Errorf("registry names at init = %d, want %d (wave-by-wave checked in §D of runbook)",
 			initialRegistrySize, expected)
