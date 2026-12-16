@@ -467,6 +467,10 @@ raw blob. Reads only (no clone, write or emulate).
 `port` (optional). Runs `hf mfdes info` — reports the DESFire UID, vendor, generation
 and storage size. Reads only (no auth, dump, write or format).
 
+### `pm3_hf_mfp_info` · medium
+`port` (optional). Runs `hf mfp info` — reports the MIFARE Plus UID, variant and
+security level. Reads only (no auth, dump or write).
+
 ### `pm3_lf_cotag_read` · medium
 `port` (optional). Runs `lf cotag reader` — reports the COTAG card value and
 raw blob. Reads only (no clone, write or emulate).
