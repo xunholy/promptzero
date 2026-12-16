@@ -475,6 +475,10 @@ security level. Reads only (no auth, dump or write).
 `port` (optional). Runs `hf legic info` — reports the LEGIC Prime MCD, MSN and MCC.
 Reads only (no dump, write or emulate).
 
+### `pm3_hf_topaz_read` · medium
+`port` (optional). Runs `hf topaz reader` — reports the Topaz (NFC Type 1) UID, ATQA
+and header ROM. Reads only (no dump, write or emulate).
+
 ### `pm3_lf_cotag_read` · medium
 `port` (optional). Runs `lf cotag reader` — reports the COTAG card value and
 raw blob. Reads only (no clone, write or emulate).
