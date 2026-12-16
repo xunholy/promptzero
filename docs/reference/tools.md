@@ -471,6 +471,10 @@ and storage size. Reads only (no auth, dump, write or format).
 `port` (optional). Runs `hf mfp info` — reports the MIFARE Plus UID, variant and
 security level. Reads only (no auth, dump or write).
 
+### `pm3_hf_legic_info` · medium
+`port` (optional). Runs `hf legic info` — reports the LEGIC Prime MCD, MSN and MCC.
+Reads only (no dump, write or emulate).
+
 ### `pm3_lf_cotag_read` · medium
 `port` (optional). Runs `lf cotag reader` — reports the COTAG card value and
 raw blob. Reads only (no clone, write or emulate).
