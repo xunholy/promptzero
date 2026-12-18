@@ -479,6 +479,11 @@ Reads only (no dump, write or emulate).
 `port` (optional). Runs `hf topaz reader` — reports the Topaz (NFC Type 1) UID, ATQA
 and header ROM. Reads only (no dump, write or emulate).
 
+### `pm3_hf_mf_info` · medium
+`port` (optional). Runs `hf mf info` — reports the MIFARE Classic UID, ATQA, SAK,
+PRNG weakness, static-nonce flag and magic-card capabilities. Reads only (no key
+recovery, dump, write or emulate).
+
 ### `pm3_lf_cotag_read` · medium
 `port` (optional). Runs `lf cotag reader` — reports the COTAG card value and
 raw blob. Reads only (no clone, write or emulate).

@@ -13,7 +13,7 @@
 //   - pm3_hw_status / pm3_hw_version — Low: device queries, no tag field
 //     is energised (analogous to gpio_read / device info).
 //   - pm3_lf_search / pm3_hf_search / pm3_hf_14a_info /
-//     pm3_hf_mfu_info / pm3_hf_15_info / pm3_hf_14b_info / pm3_hf_iclass_info / pm3_lf_t55xx_detect / pm3_hf_felica_info / pm3_hw_tune / pm3_lf_hid_read / pm3_lf_em410x_read / pm3_lf_indala_read / pm3_lf_awid_read / pm3_lf_paradox_read / pm3_lf_pyramid_read / pm3_lf_viking_read / pm3_lf_fdxb_read / pm3_lf_ioprox_read / pm3_lf_jablotron_read / pm3_lf_nexwatch_read / pm3_lf_gproxii_read / pm3_lf_gallagher_read / pm3_lf_keri_read / pm3_lf_noralsy_read / pm3_lf_securakey_read / pm3_lf_visa2000_read / pm3_lf_pac_read / pm3_lf_presco_read / pm3_lf_idteck_read / pm3_lf_motorola_read / pm3_lf_nedap_read / pm3_lf_cotag_read / pm3_hf_mfdes_info / pm3_hf_mfp_info / pm3_hf_legic_info / pm3_hf_topaz_read — Medium: energise the LF/HF antenna
+//     pm3_hf_mfu_info / pm3_hf_15_info / pm3_hf_14b_info / pm3_hf_iclass_info / pm3_lf_t55xx_detect / pm3_hf_felica_info / pm3_hw_tune / pm3_lf_hid_read / pm3_lf_em410x_read / pm3_lf_indala_read / pm3_lf_awid_read / pm3_lf_paradox_read / pm3_lf_pyramid_read / pm3_lf_viking_read / pm3_lf_fdxb_read / pm3_lf_ioprox_read / pm3_lf_jablotron_read / pm3_lf_nexwatch_read / pm3_lf_gproxii_read / pm3_lf_gallagher_read / pm3_lf_keri_read / pm3_lf_noralsy_read / pm3_lf_securakey_read / pm3_lf_visa2000_read / pm3_lf_pac_read / pm3_lf_presco_read / pm3_lf_idteck_read / pm3_lf_motorola_read / pm3_lf_nedap_read / pm3_lf_cotag_read / pm3_hf_mfdes_info / pm3_hf_mfp_info / pm3_hf_legic_info / pm3_hf_topaz_read / pm3_hf_mf_info — Medium: energise the LF/HF antenna
 //     field to interrogate an unknown credential (exactly the tier of the
 //     Flipper rfid_read / nfc_detect reads). No clone, no write, no attack.
 //
@@ -73,6 +73,7 @@ func init() { //nolint:gochecknoinits
 	Register(pm3HFMFPInfoSpec)
 	Register(pm3HFLegicInfoSpec)
 	Register(pm3HFTopazReadSpec)
+	Register(pm3HFMFInfoSpec)
 }
 
 // pm3PortSchema is the shared optional per-call port override.
@@ -1338,5 +1339,37 @@ func pm3HFTopazReadHandler(ctx context.Context, _ *Deps, p map[string]any) (stri
 		return "", err
 	}
 	body, _ := json.MarshalIndent(pm3.ParseTopaz(out), "", "  ")
+	return string(body), nil
+}
+
+// --- pm3_hf_mf_info ----------------------------------------------------
+
+var pm3HFMFInfoSpec = Spec{
+	Name: "pm3_hf_mf_info",
+	Description: "Read the **MIFARE Classic details** of a card on an attached Proxmark (the Iceman " +
+		"client's `hf mf info`) — UID, ATQA, SAK, PRNG weakness, static-nonce flag and any magic-card " +
+		"(Gen1a/Gen2/...) capability lines. Use it after `pm3_hf_search` shows a MIFARE Classic card.\n\n" +
+		"This **energises the HF field**, so it is **Medium** risk (same tier as `pm3_hf_search`): it reads only " +
+		"— no key recovery, dump, write, or emulation (the client's magic-card detection only probes). Output is " +
+		"a structured envelope (online/found, uid, atqa, sak, prng, static_nonce, magic) plus the verbatim " +
+		"report; `found` is true only when a UID line was reported and the client did not say no tag was found. " +
+		"Parser patterns follow stable Iceman output and are not validated against a live Proxmark5. Requires " +
+		"the Iceman `pm3` client on the host.\n\n" +
+		"Source: native Proxmark integration (docs/catalog/gap-analysis.md pm3_* family).",
+	Schema:    json.RawMessage(pm3PortSchema),
+	Required:  nil,
+	Risk:      risk.Medium,
+	Group:     GroupHostTools,
+	AgentOnly: false,
+	Handler:   pm3HFMFInfoHandler,
+}
+
+func pm3HFMFInfoHandler(ctx context.Context, _ *Deps, p map[string]any) (string, error) {
+	c := pm3ClientFromArgs(p)
+	out, err := pm3Exec(ctx, c, "pm3_hf_mf_info", "hf mf info")
+	if err != nil && out == "" {
+		return "", err
+	}
+	body, _ := json.MarshalIndent(pm3.ParseMF(out), "", "  ")
 	return string(body), nil
 }
