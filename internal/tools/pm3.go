@@ -13,7 +13,7 @@
 //   - pm3_hw_status / pm3_hw_version — Low: device queries, no tag field
 //     is energised (analogous to gpio_read / device info).
 //   - pm3_lf_search / pm3_hf_search / pm3_hf_14a_info /
-//     pm3_hf_mfu_info / pm3_hf_15_info / pm3_hf_14b_info / pm3_hf_iclass_info / pm3_lf_t55xx_detect / pm3_hf_felica_info / pm3_hw_tune / pm3_lf_hid_read / pm3_lf_em410x_read / pm3_lf_indala_read / pm3_lf_awid_read / pm3_lf_paradox_read / pm3_lf_pyramid_read / pm3_lf_viking_read / pm3_lf_fdxb_read / pm3_lf_ioprox_read / pm3_lf_jablotron_read / pm3_lf_nexwatch_read / pm3_lf_gproxii_read / pm3_lf_gallagher_read / pm3_lf_keri_read / pm3_lf_noralsy_read / pm3_lf_securakey_read / pm3_lf_visa2000_read / pm3_lf_pac_read / pm3_lf_presco_read / pm3_lf_idteck_read / pm3_lf_motorola_read / pm3_lf_nedap_read / pm3_lf_cotag_read / pm3_hf_mfdes_info / pm3_hf_mfp_info / pm3_hf_legic_info / pm3_hf_topaz_read / pm3_hf_mf_info — Medium: energise the LF/HF antenna
+//     pm3_hf_mfu_info / pm3_hf_15_info / pm3_hf_14b_info / pm3_hf_iclass_info / pm3_lf_t55xx_detect / pm3_hf_felica_info / pm3_hw_tune / pm3_lf_hid_read / pm3_lf_em410x_read / pm3_lf_indala_read / pm3_lf_awid_read / pm3_lf_paradox_read / pm3_lf_pyramid_read / pm3_lf_viking_read / pm3_lf_fdxb_read / pm3_lf_ioprox_read / pm3_lf_jablotron_read / pm3_lf_nexwatch_read / pm3_lf_gproxii_read / pm3_lf_gallagher_read / pm3_lf_keri_read / pm3_lf_noralsy_read / pm3_lf_securakey_read / pm3_lf_visa2000_read / pm3_lf_pac_read / pm3_lf_presco_read / pm3_lf_idteck_read / pm3_lf_motorola_read / pm3_lf_nedap_read / pm3_lf_cotag_read / pm3_hf_mfdes_info / pm3_hf_mfp_info / pm3_hf_legic_info / pm3_hf_topaz_read / pm3_hf_mf_info / pm3_lf_em4x05_info — Medium: energise the LF/HF antenna
 //     field to interrogate an unknown credential (exactly the tier of the
 //     Flipper rfid_read / nfc_detect reads). No clone, no write, no attack.
 //
@@ -74,6 +74,7 @@ func init() { //nolint:gochecknoinits
 	Register(pm3HFLegicInfoSpec)
 	Register(pm3HFTopazReadSpec)
 	Register(pm3HFMFInfoSpec)
+	Register(pm3LFEM4x05InfoSpec)
 }
 
 // pm3PortSchema is the shared optional per-call port override.
@@ -1371,5 +1372,36 @@ func pm3HFMFInfoHandler(ctx context.Context, _ *Deps, p map[string]any) (string,
 		return "", err
 	}
 	body, _ := json.MarshalIndent(pm3.ParseMF(out), "", "  ")
+	return string(body), nil
+}
+
+// --- pm3_lf_em4x05_info ------------------------------------------------
+
+var pm3LFEM4x05InfoSpec = Spec{
+	Name: "pm3_lf_em4x05_info",
+	Description: "Read the **EM4x05/EM4x69 chip details** of an LF tag on an attached Proxmark (the Iceman " +
+		"client's `lf em 4x05_info`) — chip type, tuning capacitor and serial number. Use it after " +
+		"`pm3_lf_search` or `pm3_lf_t55xx_detect` suggests an EM4x05-family tag.\n\n" +
+		"This **energises the LF field**, so it is **Medium** risk (same tier as `pm3_lf_search`): it reads only " +
+		"— no write, wipe, password attack, or emulation. Output is a structured envelope (online/found, " +
+		"chip_type, cap_type, serial) plus the verbatim report; `found` is true only when a chip type or serial " +
+		"was reported and the client did not report a failure. Parser patterns follow stable Iceman output and " +
+		"are not validated against a live Proxmark5. Requires the Iceman `pm3` client on the host.\n\n" +
+		"Source: native Proxmark integration (docs/catalog/gap-analysis.md pm3_* family).",
+	Schema:    json.RawMessage(pm3PortSchema),
+	Required:  nil,
+	Risk:      risk.Medium,
+	Group:     GroupHostTools,
+	AgentOnly: false,
+	Handler:   pm3LFEM4x05InfoHandler,
+}
+
+func pm3LFEM4x05InfoHandler(ctx context.Context, _ *Deps, p map[string]any) (string, error) {
+	c := pm3ClientFromArgs(p)
+	out, err := pm3Exec(ctx, c, "pm3_lf_em4x05_info", "lf em 4x05_info")
+	if err != nil && out == "" {
+		return "", err
+	}
+	body, _ := json.MarshalIndent(pm3.ParseEM4x05(out), "", "  ")
 	return string(body), nil
 }
