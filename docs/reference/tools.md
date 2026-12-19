@@ -484,6 +484,11 @@ and header ROM. Reads only (no dump, write or emulate).
 PRNG weakness, static-nonce flag and magic-card capabilities. Reads only (no key
 recovery, dump, write or emulate).
 
+### `pm3_lf_em4x05_info` · medium
+`port` (optional). Runs `lf em 4x05_info` — reports the EM4x05/EM4x69 chip type,
+tuning capacitor and serial number. Reads only (no write, wipe, password attack
+or emulate).
+
 ### `pm3_lf_cotag_read` · medium
 `port` (optional). Runs `lf cotag reader` — reports the COTAG card value and
 raw blob. Reads only (no clone, write or emulate).

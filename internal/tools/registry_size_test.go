@@ -3120,7 +3120,8 @@ func TestRegistrySize(t *testing.T) {
 	// Added pm3_hf_legic_info (Medium, LEGIC Prime via `hf legic info`).
 	// Added pm3_hf_topaz_read (Medium, Topaz via `hf topaz reader`).
 	// Added pm3_hf_mf_info (Medium, MIFARE Classic via `hf mf info`).
-	const expected = 748
+	// Added pm3_lf_em4x05_info (Medium, EM4x05 chip info via `lf em 4x05_info`).
+	const expected = 749
 	if initialRegistrySize != expected {
 		t.Errorf("registry names at init = %d, want %d (wave-by-wave checked in §D of runbook)",
 			initialRegistrySize, expected)
